@@ -43,3 +43,4 @@
  GET /collections/accessories/ 200 in 372ms
  GET /product/174/ 200 in 203ms
  GET /product/174/ 200 in 868ms
+ GET /manifest.webmanifest 200 in 289ms
