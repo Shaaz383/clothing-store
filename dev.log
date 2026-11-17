@@ -8,3 +8,38 @@
 
  ✓ Starting...
  ✓ Ready in 4.1s
+ ○ Compiling / ...
+ ✓ Compiled / in 14.3s (771 modules)
+ GET / 200 in 17145ms
+ ○ Compiling /shop ...
+ ✓ Compiled /shop in 2.7s (761 modules)
+ GET /shop/ 200 in 3681ms
+ ○ Compiling /collections ...
+ ✓ Compiled /collections in 588ms (752 modules)
+ GET /collections/ 200 in 1365ms
+ ○ Compiling /collections/[slug] ...
+ ✓ Compiled /collections/[slug] in 1014ms (765 modules)
+ GET /collections/winter/ 200 in 3598ms
+ ○ Compiling /product/[id] ...
+ ✓ Compiled /product/[id] in 805ms (774 modules)
+ GET /product/83/ 200 in 4139ms
+ ○ Compiling /contact ...
+ ✓ Compiled /contact in 1020ms (788 modules)
+ GET /contact/ 200 in 1849ms
+ ○ Compiling /wishlist ...
+ ✓ Compiled /wishlist in 1032ms (796 modules)
+ GET /wishlist/ 200 in 1846ms
+ GET / 200 in 420ms
+ ○ Compiling /manifest.webmanifest ...
+ ✓ Compiled /manifest.webmanifest in 2.3s (815 modules)
+ GET /manifest.webmanifest 200 in 3163ms
+ GET /collections/summer/ 200 in 1405ms
+ GET /manifest.webmanifest 200 in 224ms
+ GET /shop/ 200 in 1169ms
+ GET /wishlist/ 200 in 103ms
+ GET /manifest.webmanifest 200 in 120ms
+ GET / 200 in 750ms
+ GET / 200 in 951ms
+ GET /collections/accessories/ 200 in 372ms
+ GET /product/174/ 200 in 203ms
+ GET /product/174/ 200 in 868ms
