@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+# Never commit secrets. `.env*` covers .env, .env.local, .env.production...;
+# a template such as .env.example may still be committed.
+.env
+.env.*
+!.env.example
+.vercel
+.DS_Store
