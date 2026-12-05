@@ -71,12 +71,14 @@ await jpg(
 );
 
 // ── Icons ──────────────────────────────────────────────────
-const letter = esc((site.name.trim()[0] ?? "R").toUpperCase());
 const iconSvg = (size, radius) => `
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
   <rect width="${size}" height="${size}" rx="${radius}" fill="#141414"/>
-  <text x="50%" y="50%" dy="0.35em" text-anchor="middle" font-family="${FONT}" font-size="${size * 0.56}" font-weight="500" fill="#F5F2EC">${letter}</text>
-  <rect x="${size * 0.3}" y="${size * 0.8}" width="${size * 0.4}" height="${Math.max(2, size * 0.02)}" fill="#E8815A"/>
+  <g fill="none" stroke="#F5F2EC" stroke-width="${size * 0.065}" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M${size * 0.28} ${size * 0.38}H${size * 0.72}L${size * 0.68} ${size * 0.76}H${size * 0.32}Z"/>
+    <path d="M${size * 0.40} ${size * 0.38}V${size * 0.31}C${size * 0.40} ${size * 0.22} ${size * 0.44} ${size * 0.18} ${size * 0.50} ${size * 0.18}C${size * 0.56} ${size * 0.18} ${size * 0.60} ${size * 0.22} ${size * 0.60} ${size * 0.31}V${size * 0.38}"/>
+  </g>
+  <rect x="${size * 0.3}" y="${size * 0.82}" width="${size * 0.4}" height="${Math.max(2, size * 0.025)}" rx="${size * 0.0125}" fill="#E8815A"/>
 </svg>`;
 
 await ensure("public", "icons");

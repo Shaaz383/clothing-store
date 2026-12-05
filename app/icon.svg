@@ -1,5 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="12" fill="#141414"/>
-  <text x="50%" y="50%" dy="0.35em" text-anchor="middle" font-family="Poppins, Inter, 'DejaVu Sans', Arial, sans-serif" font-size="35.84" font-weight="500" fill="#F5F2EC">S</text>
-  <rect x="19.2" y="51.2" width="25.6" height="2" fill="#E8815A"/>
+  <g fill="none" stroke="#F5F2EC" stroke-width="4.16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17.92 24.32H46.08L43.52 48.64H20.48Z"/>
+    <path d="M25.6 24.32V19.84C25.6 14.08 28.16 11.52 32 11.52C35.84 11.52 38.4 14.08 38.4 19.84V24.32"/>
+  </g>
+  <rect x="19.2" y="52.48" width="25.6" height="2" rx=".8" fill="#E8815A"/>
 </svg>
