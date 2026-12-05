@@ -46,6 +46,26 @@
   body {
     @apply bg-bg font-sans text-base text-ink antialiased;
     text-rendering: optimizeLegibility;
+    /* No grey flash when a link is tapped, like a native app. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Taps respond straight away: no 300 ms wait for a possible double-tap zoom. */
+  a,
+  button,
+  [role="button"],
+  summary,
+  label,
+  select {
+    touch-action: manipulation;
+  }
+  /* In-page links (#sale, #men) stop below the fixed header, notch included. */
+  html {
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
   h1,
   h2,
@@ -104,6 +124,13 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@layer utilities {
+  /* Space under the fixed header, including the safe area on notched phones. */
+  .pt-header {
+    padding-top: calc(4rem + env(safe-area-inset-top));
   }
 }
 
@@ -258,6 +285,7 @@ html:not(.dark) .icon-sun {
 .marquee-track { display: inline-flex; animation: marq 38s linear infinite; will-change: transform; }
 .marquee-rev { animation-direction: reverse; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee[data-paused="true"] .marquee-track { animation-play-state: paused; }
 .marquee-item { display: inline-flex; align-items: center; gap: 2rem; padding: 1.1rem 2rem 1.1rem 0; font-family: var(--font-display), sans-serif; font-size: clamp(2rem, 6vw, 4.6rem); font-weight: 700; text-transform: uppercase; letter-spacing: -0.035em; line-height: 1; }
 .marquee-dot { display: inline-block; width: 0.4em; height: 0.4em; border-radius: 50%; background: rgb(var(--accent)); }
 .marquee.outline .marquee-item { color: transparent; -webkit-text-stroke: 1.5px rgb(var(--text) / 0.6); }
@@ -266,7 +294,9 @@ html:not(.dark) .icon-sun {
 
 /* Page fade on every route change (see app/template.tsx) */
 @keyframes pagein { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.page-in { animation: pagein 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+/* No fill mode: once the fade ends the wrapper holds no transform, so it cannot
+   trap fixed-position children (dialogs, drawers) inside the page flow. */
+.page-in { animation: pagein 0.55s cubic-bezier(0.2, 0.7, 0.2, 1); }
 
 /* ── Hero ── */
 @keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1) translate3d(-1%, -1%, 0); } }

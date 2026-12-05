@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { discountPercent, type Product } from "@/data/products";
+import { discountPercent, type Category, type Product } from "@/data/products";
 import { site } from "@/data/site";
 import { flyToCart } from "@/lib/fly";
 import { formatPrice } from "@/lib/format";
@@ -13,9 +13,37 @@ import { ColorPicker, SizePicker } from "./SizePicker";
 import WishButton from "./WishButton";
 
 /**
- * Product page body: two-picture gallery, colour, size, add to cart,
- * save, ask on WhatsApp, and fold-out details. Size guide table is passed in
- * from the server page as `sizeGuide`.
+ * Fit photos: one studio shot per category showing how a piece of that kind sits
+ * on a model. The products API only photographs the garment on white, so this is
+ * labelled a fit reference rather than a photo of this exact item.
+ */
+const FIT_PHOTO: Record<Category, string> = {
+  Shirts: "/images/fit-shirts.jpg",
+  "T-Shirts": "/images/fit-tshirts.jpg",
+  Dresses: "/images/fit-dresses.jpg",
+  "Party Wear": "/images/fit-party.jpg",
+  Bags: "/images/fit-bags.jpg",
+  Eyewear: "/images/fit-eyewear.jpg",
+  Jewellery: "/images/fit-jewellery.jpg",
+  Watches: "/images/fit-watches.jpg",
+};
+
+/** Reads inside the caption: "a shirt of this cut", "a pair of sunglasses of this cut". */
+const FIT_LABEL: Record<Category, string> = {
+  Shirts: "shirt",
+  "T-Shirts": "t-shirt",
+  Dresses: "dress",
+  "Party Wear": "party outfit",
+  Bags: "bag",
+  Eyewear: "pair of sunglasses",
+  Jewellery: "piece of jewellery",
+  Watches: "watch",
+};
+
+/**
+ * Product page body: photos or the fit reference, colourways with a live colour
+ * preview, size, add to cart, save, ask on WhatsApp and fold-out details. Size
+ * guide table is passed in from the server page as `sizeGuide`.
  */
 export default function ProductDetail({ product: p, sizeGuide }: { product: Product; sizeGuide: ReactNode }) {
   const { add, cartButton, openCart } = useCart();
@@ -29,6 +57,14 @@ export default function ProductDetail({ product: p, sizeGuide }: { product: Prod
     setSeen((s) => (s.includes(i) ? s : [...s, i]));
   };
   const [color, setColor] = useState(p.colors[0].name);
+  // The first swatch is the photo as it arrived. The other colours are shown by
+  // tinting that same photo (a colour blend), so the shopper sees the exact cut
+  // in every colour the piece comes in.
+  const chosen = p.colors.find((c) => c.name === color) ?? p.colors[0];
+  const tint = chosen === p.colors[0] ? null : chosen.hex;
+  const [mode, setMode] = useState<"photos" | "model">("photos");
+  const fitPhoto = FIT_PHOTO[p.category];
+  const fitSize = p.sizes.length === 1 ? null : p.sizes.includes("M") ? "M" : p.sizes[0];
   const [size, setSize] = useState(p.sizes.length === 1 && !p.soldOut?.length ? p.sizes[0] : "");
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
@@ -52,24 +88,52 @@ export default function ProductDetail({ product: p, sizeGuide }: { product: Prod
     <div className="grid gap-10 md:grid-cols-12 md:gap-8 lg:gap-16">
       {/* Gallery */}
       <div className="md:col-span-7">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div role="tablist" aria-label="Product view" className="inline-flex rounded-full border border-line p-1">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "photos"}
+              onClick={() => setMode("photos")}
+              className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors ${mode === "photos" ? "bg-primary text-onprimary" : "text-muted hover:text-ink"}`}
+            >
+              Photos
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "model"}
+              onClick={() => setMode("model")}
+              className={`rounded-full px-4 py-1.5 text-[12px] font-medium transition-colors ${mode === "model" ? "bg-primary text-onprimary" : "text-muted hover:text-ink"}`}
+            >
+              On model
+            </button>
+          </div>
+          <p className="text-[12px] tabular-nums text-muted">{mode === "model" ? "Fit reference" : `${view + 1} / ${pics.length}`}</p>
+        </div>
+
         <div className="grid gap-3 md:grid-cols-[88px_1fr]">
           <div className="order-2 flex gap-3 md:order-1 md:flex-col" role="group" aria-label="Pictures">
             {pics.map((src, i) => (
               <button
                 key={src}
                 type="button"
-                onClick={() => pick(i)}
-                aria-pressed={view === i}
+                onClick={() => {
+                  pick(i);
+                  setMode("photos");
+                }}
+                aria-pressed={mode === "photos" && view === i}
                 aria-label={`Photo ${i + 1}`}
-                className={`relative h-[88px] w-[70px] overflow-hidden rounded-xl bg-tint ring-2 transition-shadow md:h-[110px] md:w-[88px] ${view === i ? "ring-ink" : "ring-transparent hover:ring-line"}`}
+                className={`relative h-[88px] w-[70px] overflow-hidden rounded-xl ring-2 transition-shadow md:h-[110px] md:w-[88px] ${tint ? "bg-white" : "bg-tint"} ${mode === "photos" && view === i ? "ring-ink" : "ring-transparent hover:ring-line"}`}
               >
                 <ProductImage src={src} alt="" thumb />
+                {tint && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: tint, mixBlendMode: "hue", opacity: 1 }} />}
               </button>
             ))}
           </div>
           <div
-            className="relative order-1 aspect-[4/5] overflow-hidden rounded-2xl bg-tint md:order-2 [@media(hover:hover)]:cursor-zoom-in"
-            data-cursor="Zoom"
+            className={`relative order-1 aspect-[4/5] overflow-hidden rounded-2xl md:order-2 [@media(hover:hover)]:cursor-zoom-in ${tint ? "bg-white" : "bg-tint"}`}
+            data-cursor={mode === "photos" ? "Zoom" : undefined}
             onPointerMove={(e) => {
               if (e.pointerType !== "mouse") return;
               const r = e.currentTarget.getBoundingClientRect();
@@ -77,21 +141,39 @@ export default function ProductDetail({ product: p, sizeGuide }: { product: Prod
               e.currentTarget.style.setProperty("--zy", `${((e.clientY - r.top) / r.height) * 100}%`);
             }}
           >
-            {pics.map((src, i) => (
-              <div
-                key={src}
-                className={`absolute inset-0 p-4 transition-all duration-500 sm:p-6 [@media(hover:hover)]:hover:scale-[1.7] ${view === i ? "opacity-100" : "pointer-events-none opacity-0"}`}
-                style={{ transformOrigin: "var(--zx, 50%) var(--zy, 50%)" }}
-              >
-                <ProductImage
-                  src={src}
-                  alt={i === 0 ? p.name : `${p.name}, photo ${i + 1}`}
-                  priority={i === 0}
-                  thumb={!seen.includes(i)}
+            {mode === "model" ? (
+              <div className="absolute inset-0">
+                <img
+                  src={fitPhoto}
+                  alt={`${p.category} on a model, fit reference`}
+                  width={880}
+                  height={1184}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover"
                 />
+                <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 pb-4 pt-12 text-[12px] leading-relaxed text-white">
+                  Fit reference — a {FIT_LABEL[p.category]} of this cut on a model{fitSize ? `, wearing size ${fitSize}` : ""}. The colour shown here is the model's, not your pick.
+                </p>
               </div>
-            ))}
-            {off > 0 && (
+            ) : (
+              pics.map((src, i) => (
+                <div
+                  key={src}
+                  className={`absolute inset-0 p-4 transition-all duration-500 sm:p-6 [@media(hover:hover)]:hover:scale-[1.7] ${view === i ? "opacity-100" : "pointer-events-none opacity-0"}`}
+                  style={{ transformOrigin: "var(--zx, 50%) var(--zy, 50%)" }}
+                >
+                  <ProductImage
+                    src={src}
+                    alt={i === 0 ? p.name : `${p.name}, photo ${i + 1}`}
+                    priority={i === 0}
+                    thumb={!seen.includes(i)}
+                  />
+                  {tint && <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: tint, mixBlendMode: "hue", opacity: 1 }} />}
+                </div>
+              ))
+            )}
+            {off > 0 && mode === "photos" && (
               <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-accent px-3 py-1.5 text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-onaccent">
                 {off}% off
               </span>
@@ -115,16 +197,21 @@ export default function ProductDetail({ product: p, sizeGuide }: { product: Prod
           {p.mrp && p.mrp > p.price ? <s className="ml-3 text-[15px] font-light text-muted">{formatPrice(p.mrp)}</s> : null}
         </p>
         <p className="mt-1 text-[12px] text-muted">Inclusive of all taxes.</p>
-        <p className="mt-6 max-w-prose text-[15px] leading-relaxed text-muted">{p.description}</p>
+        <div className="mt-7">
+          <p className="eyebrow mb-2">Description</p>
+          <p className="max-w-prose text-[15px] leading-relaxed text-muted">{p.description}</p>
+        </div>
 
-        {p.colors.length > 1 && (
-          <div className="mt-8">
-            <p className="eyebrow mb-3">
-              Colour: <span className="normal-case tracking-normal text-ink">{color}</span>
+        <div className="mt-8">
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <p className="eyebrow">
+              Colour <span className="normal-case tracking-normal text-ink">· {color}</span>
             </p>
-            <ColorPicker colors={p.colors} value={color} onChange={setColor} />
+            <span className="text-[12px] text-muted">{p.colors.length} colours</span>
           </div>
-        )}
+          <ColorPicker colors={p.colors} value={color} onChange={setColor} />
+          <p className="mt-3 text-[12px] leading-relaxed text-muted">Pick a colour to see this piece in it.</p>
+        </div>
 
         <div className="mt-8">
           <p className="eyebrow mb-3">Size</p>

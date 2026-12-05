@@ -105,8 +105,8 @@ export default function Header({ name, whatsappHref }: { name: string; whatsappH
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 h-header border-b transition-colors duration-300 ${
-          overHero ? "border-transparent bg-transparent text-[#111]" : "border-line bg-bg/90 text-ink backdrop-blur-md"
+        className={`fixed inset-x-0 top-0 z-50 h-[calc(4rem+env(safe-area-inset-top))] border-b pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
+          overHero ? "border-transparent bg-transparent text-[#111]" : "border-line bg-bg text-ink sm:bg-bg/90 sm:backdrop-blur-md"
         }`}
       >
         <div className="wrap flex h-full items-center justify-between">
@@ -174,6 +174,7 @@ export default function Header({ name, whatsappHref }: { name: string; whatsappH
         aria-hidden={!open}
         style={{
           visibility: open ? "visible" : "hidden",
+          paddingTop: "env(safe-area-inset-top)",
           transition: `transform 350ms cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear ${open ? "0s" : "350ms"}`,
         }}
         className={`fixed inset-y-0 right-0 z-[60] flex w-[84%] max-w-sm flex-col border-l border-line bg-bg text-ink md:hidden ${

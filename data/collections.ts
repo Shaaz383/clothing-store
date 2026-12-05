@@ -11,6 +11,8 @@ export type Collection = {
   kicker: string;
   line: string;
   blurb: string;
+  /** campaign photo for the collection card and the collection page header, in /public/images */
+  image?: string;
   /** soft background tint behind the product photos (light colour, keep it pale) */
   tint: string;
   /** big word shown in the hero and on collection pages */
@@ -30,6 +32,7 @@ export const collections: Collection[] = [
     kicker: "Autumn / Winter",
     line: "Layer up. Look sharp.",
     blurb: "Checks, tartans, tailored suits and leather. Warm pieces that still turn heads.",
+    image: "/images/collection-winter.jpg",
     tint: "#DDE3EA",
     mark: "Winter",
     pick: ["83", "85", "87", "164", "166", "173", "178", "181"],
@@ -41,6 +44,7 @@ export const collections: Collection[] = [
     kicker: "Spring / Summer",
     line: "Light fabrics. Bright days.",
     blurb: "Easy frocks, breezy shirts and sunglasses for long sunny days.",
+    image: "/images/collection-summer.jpg",
     tint: "#F3E5CC",
     mark: "Summer",
     pick: ["84", "86", "154", "155", "158", "162", "163", "165", "184"],
@@ -52,6 +56,7 @@ export const collections: Collection[] = [
     kicker: "Everyday",
     line: "Made for every day.",
     blurb: "Comfortable shirts, easy dresses and simple pieces you will reach for again and again.",
+    image: "/images/collection-casual.jpg",
     tint: "#E7E4DD",
     mark: "Casual",
     pick: ["83", "84", "85", "86", "87", "162", "165", "180", "93", "175"],
@@ -63,6 +68,7 @@ export const collections: Collection[] = [
     kicker: "After dark",
     line: "Dress for the night.",
     blurb: "Gowns, corsets, statement earrings and bags. For weddings, dinners and big nights out.",
+    image: "/images/collection-party.jpg",
     tint: "#EBDDE0",
     mark: "Party",
     pick: ["172", "174", "177", "178", "179", "181", "182", "183", "184", "157"],
@@ -74,6 +80,7 @@ export const collections: Collection[] = [
     kicker: "Finishing touches",
     line: "The details that finish it.",
     blurb: "Bags, sunglasses, jewellery and watches to complete the look.",
+    image: "/images/collection-accessories.jpg",
     tint: "#E3E6DC",
     mark: "Accessories",
     pick: [],

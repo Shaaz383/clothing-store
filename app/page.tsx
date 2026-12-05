@@ -47,9 +47,7 @@ export default async function HomePage() {
         tint: c.tint,
         href: `/collections/${slug}`,
         count: inColl.length,
-        off: Math.max(0, ...inColl.map(discountPercent)),
         main: piece(items[0]),
-        second: items[1] ? piece(items[1]) : undefined,
       };
     })
     .filter((s): s is HeroSlideData => !!s);

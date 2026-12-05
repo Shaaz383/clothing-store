@@ -116,7 +116,7 @@ export default function ShopBrowser() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setCol(c.slug)}
-                  className={`h-9 shrink-0 rounded-full border px-4 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${on ? "border-accent bg-accent text-onaccent" : "border-line hover:border-ink"}`}
+                  className={`h-10 shrink-0 rounded-full border px-4 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors sm:h-9 ${on ? "border-accent bg-accent text-onaccent" : "border-line hover:border-ink"}`}
                 >
                   {c.slug === ALL ? "All collections" : c.title.replace(" Collection", "")}
                 </button>
@@ -204,7 +204,7 @@ export default function ShopBrowser() {
                 type="button"
                 aria-pressed={on}
                 onClick={() => toggleSize(s)}
-                className={`h-9 min-w-[44px] rounded-full border px-3 text-[12px] font-medium transition-colors ${on ? "border-primary bg-primary text-onprimary" : "border-line hover:border-ink"}`}
+                className={`h-10 min-w-[44px] rounded-full border px-3 text-[12px] font-medium transition-colors sm:h-9 ${on ? "border-primary bg-primary text-onprimary" : "border-line hover:border-ink"}`}
               >
                 {s}
               </button>

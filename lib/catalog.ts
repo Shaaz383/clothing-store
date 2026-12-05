@@ -1,6 +1,6 @@
 import snapshot from "@/data/clothing-snapshot.json";
 import { collectionsFor } from "@/data/collections";
-import { ACCESSORY_CATEGORIES, ONE_SIZE, type Category, type Gender, type Product } from "@/data/products";
+import { ACCESSORY_CATEGORIES, ONE_SIZE, type Category, type Color, type Gender, type Product } from "@/data/products";
 
 /**
  * The catalogue comes from a real products API.
@@ -54,6 +54,31 @@ type ApiProduct = {
 const CLOTHES = ["XS", "S", "M", "L", "XL"];
 const MEN_CLOTHES = ["S", "M", "L", "XL", "XXL"];
 
+/**
+ * Colourways. The API only photographs one colour of each piece, so the shop's
+ * other colours are shown by tinting that same photo in the browser (see
+ * ProductDetail): the first swatch is the photo exactly as it arrived, the next
+ * three are the other colours the piece is stocked in.
+ */
+const COLORWAYS: Color[] = [
+  { name: "Black", hex: "#1C1B19" },
+  { name: "Ivory", hex: "#E9E2D5" },
+  { name: "Olive", hex: "#5B6550" },
+  { name: "Rust", hex: "#9C4A2E" },
+  { name: "Navy", hex: "#28344A" },
+  { name: "Sand", hex: "#C6B39A" },
+  { name: "Wine", hex: "#5D2A33" },
+  { name: "Sage", hex: "#94A18B" },
+];
+
+/** Four colours for a piece, picked from its id so they never change between builds. */
+function colorways(id: string): Color[] {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 8191;
+  const picks = [0, 1, 2].map((k) => COLORWAYS[(h + k * 3) % COLORWAYS.length]);
+  return [{ name: "As pictured", hex: "#D9D4C9" }, ...picks];
+}
+
 /** Dollars to a rupee price ending in 99, e.g. $19.99 -> ₹1,799. */
 const rupees = (usd: number) => Math.max(99, Math.round((usd * USD_TO_INR) / 100) * 100 - 1);
 
@@ -105,7 +130,7 @@ function toProduct(p: ApiProduct, feed: string, gender: Gender): Product | null 
     mrp: off >= 1 && list > sell ? list : undefined,
     sizes,
     soldOut: out ? [...sizes] : undefined,
-    colors: [{ name: "As pictured", hex: "#D9D4C9" }],
+    colors: colorways(String(p.id)),
     images: images.slice(0, 4),
     tag: p.availabilityStatus === "Low Stock" && !out ? "Few left" : rating && rating >= 4.8 ? "Top rated" : off >= 15 ? "Offer" : undefined,
     description: p.description || p.title,

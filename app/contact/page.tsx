@@ -26,6 +26,22 @@ export default function ContactPage() {
         <h1 className="display mt-5 max-w-[20ch] text-[clamp(2.25rem,5.5vw,4rem)]">Visit us, or message us</h1>
       </header>
 
+      {/* Storefront */}
+      <figure className="reveal mb-14 overflow-hidden rounded-3xl border border-line bg-tint sm:mb-20">
+        <img
+          src="/images/storefront.jpg"
+          srcSet="/images/storefront-900.jpg 900w, /images/storefront.jpg 1248w"
+          sizes="(min-width: 1320px) 1224px, 100vw"
+          alt="Inside the store: wooden rails of clothes and a fitting bench in afternoon light"
+          width={1248}
+          height={832}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-[220px] w-full object-cover sm:h-[320px] lg:h-[400px]"
+        />
+      </figure>
+
       <div className="grid gap-12 md:grid-cols-12 md:gap-10 lg:gap-20">
         {/* Details */}
         <div className="md:col-span-5">

@@ -17,9 +17,7 @@ export type HeroSlideData = {
   tint: string;
   href: string;
   count: number;
-  off: number;
   main: HeroPiece;
-  second?: HeroPiece;
 };
 
 const SLIDE_MS = 6500;
@@ -27,7 +25,8 @@ const SLIDE_MS = 6500;
 /**
  * Home-page hero. One slide per collection. Everything is real products from the API.
  *  - the background colour cross-fades, the headline slides up line by line
- *  - the product photos float and follow the mouse a little (desktop only)
+ *  - the product photo sits in a white arch mount with one price card in its foot,
+ *    and shifts a couple of pixels with the mouse (desktop only)
  *  - progress bars time the autoplay: they pause on hover / focus and drive the next slide
  *  - works with touch swipe, the arrow buttons, the dots and the Left / Right keys
  */
@@ -40,24 +39,19 @@ export default function HeroShowcase({ slides }: { slides: HeroSlideData[] }) {
 
   const go = useCallback((to: number) => setI(((to % n) + n) % n), [n]);
 
-  // Bring the NEXT slide's photos forward, and nothing more. Grabbing every
+  // Bring the NEXT slide's photo forward, and nothing more. Grabbing every
   // slide up front meant four to eight extra full-size photos (about 115 KB
   // each) on the first load; one slide ahead is still enough for a smooth
   // cross-fade and keeps the first paint clear.
   useEffect(() => {
     const next = slides[(i + 1) % n];
     if (!next || n < 2) return;
-    const links = [next.main, next.second]
-      .filter((p): p is HeroPiece => !!p)
-      .map((p) => {
-        const l = document.createElement("link");
-        l.rel = "prefetch";
-        l.as = "image";
-        l.href = p.img;
-        document.head.appendChild(l);
-        return l;
-      });
-    return () => links.forEach((l) => l.remove());
+    const l = document.createElement("link");
+    l.rel = "prefetch";
+    l.as = "image";
+    l.href = next.main.img;
+    document.head.appendChild(l);
+    return () => l.remove();
   }, [i, n, slides]);
 
   // Pause while the tab is hidden.
@@ -107,6 +101,8 @@ export default function HeroShowcase({ slides }: { slides: HeroSlideData[] }) {
   }
 
   const s = slides[i];
+  // The saving on the product that is on screen, not the best offer in the collection.
+  const off = s.main.mrp && s.main.mrp > s.main.price ? Math.round(((s.main.mrp - s.main.price) / s.main.mrp) * 100) : 0;
   const par = (x: number, y = x) => ({ transform: `translate3d(calc(var(--mx, 0) * ${x}px), calc(var(--my, 0) * ${y}px), 0)` }) as CSSProperties;
 
   return (
@@ -139,7 +135,7 @@ export default function HeroShowcase({ slides }: { slides: HeroSlideData[] }) {
         </span>
       </div>
 
-      <div className="wrap relative grid flex-1 items-center gap-6 pb-24 pt-[calc(4rem+1rem)] lg:grid-cols-12 lg:gap-10 lg:pb-24">
+      <div className="wrap relative grid flex-1 grid-rows-[auto_minmax(0,1fr)] items-center gap-4 pb-[4.5rem] pt-[calc(4rem+0.25rem)] sm:gap-6 sm:pb-24 sm:pt-[calc(4rem+1rem)] lg:grid-cols-12 lg:grid-rows-1 lg:gap-10">
         {/* Text */}
         <div key={s.slug} aria-live="polite" className="relative z-10 lg:col-span-6">
           <p className="fade-up eyebrow !text-[#111]/70" style={{ "--d": "100ms" } as CSSProperties}>
@@ -166,61 +162,39 @@ export default function HeroShowcase({ slides }: { slides: HeroSlideData[] }) {
         </div>
 
         {/* Product stage */}
-        <div className="relative z-0 mx-auto h-[min(50svh,520px)] w-full max-w-[560px] lg:col-span-6 lg:h-[min(72svh,720px)] lg:max-w-none">
+        {/* On phones the stage takes whatever height is left, so the slide controls
+            always stay inside the first screen, even on a short phone. */}
+        <div className="relative z-0 mx-auto h-full min-h-0 w-full max-w-[560px] lg:col-span-6 lg:h-[min(72svh,720px)] lg:max-w-none">
           <div key={s.slug} className="absolute inset-0">
-            {/* arch frame */}
-            <div className="hero-wipe absolute inset-y-0 left-1/2 w-[72%] max-w-[470px] -translate-x-1/2 overflow-hidden rounded-t-[999px] rounded-b-[28px] bg-white shadow-[0_40px_80px_-40px_rgb(0_0_0/0.4)] lg:left-[58%]">
-              <div className="hero-bg absolute inset-0 p-3 lg:p-5" style={par(14, 8)}>
+            {/* Arch mount: white frame, photo inside, a foot left clear for the price card. */}
+            <div className="hero-wipe absolute inset-y-0 left-1/2 w-[84%] max-w-[460px] -translate-x-1/2 rounded-b-[30px] rounded-t-[999px] bg-white p-2.5 pb-[4.75rem] shadow-[0_40px_90px_-56px_rgb(0_0_0/0.4)] sm:w-[76%] sm:p-4 sm:pb-[5.5rem]">
+              <div className="hero-bg relative h-full w-full overflow-hidden rounded-b-[20px] rounded-t-[999px]" style={par(5, 3)}>
                 <Link href={`/product/${s.main.id}`} data-cursor="View" aria-label={s.main.name} className="block h-full w-full">
                   <ProductImage src={s.main.img} alt={s.main.name} priority={i === 0} />
                 </Link>
               </div>
-            </div>
 
-            {/* second piece, floating */}
-            {s.second && (
+              {/* One price card, inside the frame, instead of floating badges. */}
               <Link
-                href={`/product/${s.second.id}`}
+                href={`/product/${s.main.id}`}
                 data-cursor="View"
-                aria-label={s.second.name}
-                className="fade-up absolute bottom-[6%] left-0 z-10 hidden w-[30%] max-w-[190px] sm:block lg:left-[2%]"
-                style={{ "--d": "800ms", ...par(-30, -18) } as CSSProperties}
+                className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-3 rounded-2xl bg-[#F4F1EC] py-2 pl-4 pr-2 text-[#111] transition-colors duration-300 hover:bg-[#EDE8DF] sm:inset-x-4 sm:bottom-4"
               >
-                <span className="float-y block aspect-[4/5] overflow-hidden rounded-2xl border-4 border-white bg-white/70 shadow-[0_24px_50px_-20px_rgb(0_0_0/0.45)]">
-                  <ProductImage src={s.second.img} alt={s.second.name} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium">{s.main.name}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] tabular-nums text-[#111]/55">
+                    <span className="font-semibold text-[#111]">{formatPrice(s.main.price)}</span>
+                    {s.main.mrp ? <s className="text-[#111]/40">{formatPrice(s.main.mrp)}</s> : null}
+                    {off > 0 ? (
+                      <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-semibold text-accent">{off}% off</span>
+                    ) : null}
+                  </span>
+                </span>
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#111] text-white sm:h-10 sm:w-10">
+                  <ArrowRightIcon className="h-4 w-4" />
                 </span>
               </Link>
-            )}
-
-            {/* spinning offer badge */}
-            {s.off > 0 && (
-              <div className="fade-up absolute right-[2%] top-[6%] z-10 lg:right-[4%]" style={{ "--d": "950ms", ...par(26, 16) } as CSSProperties}>
-                <div className="relative grid h-24 w-24 place-items-center rounded-full bg-accent text-center text-white shadow-lg sm:h-28 sm:w-28">
-                  <span aria-hidden="true" className="spin-slow absolute inset-1.5 rounded-full border border-dashed border-white/70" />
-                  <span className="text-[11px] font-semibold uppercase leading-tight tracking-[0.1em]">
-                    Up to<br /><b className="display block text-2xl leading-none sm:text-3xl">{s.off}%</b>off
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* tag with price */}
-            <Link
-              href={`/product/${s.main.id}`}
-              className="fade-up absolute bottom-[3%] right-0 z-10 flex max-w-[78%] items-center gap-3 rounded-full bg-[#111] py-2 pl-5 pr-2 text-white shadow-xl sm:right-[2%]"
-              style={{ "--d": "1050ms" } as CSSProperties}
-            >
-              <span className="min-w-0">
-                <span className="block truncate text-[13px] font-medium">{s.main.name}</span>
-                <span className="block text-[12px] tabular-nums text-white/70">
-                  {formatPrice(s.main.price)}
-                  {s.main.mrp ? <s className="ml-2 opacity-60">{formatPrice(s.main.mrp)}</s> : null}
-                </span>
-              </span>
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent">
-                <ArrowRightIcon className="h-4 w-4" />
-              </span>
-            </Link>
+            </div>
           </div>
         </div>
       </div>
